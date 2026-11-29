@@ -9,9 +9,8 @@ const Programs = require("./server/Scanners/Programs.js");
 let ELECTRON_SRC = path.join(__dirname, "./public/index.html");
 const Log = require("./server/Utils/Log.js");
 const displayCLIHelp = require("./server/Utils/cli-help.js");
-
-let NATIVE_WINDOW = false;
-
+global.NATIVE_WINDOW = electrolite.settings.get("nativeWindow") || false;
+console.log({ native: electrolite.settings.get("nativeWindow") });
 const init = async () => {
 
 	protocol.registerSchemesAsPrivileged([
@@ -98,7 +97,7 @@ const getFileInArguments = () => {
     if (process.argv.indexOf("-h") > -1 || process.argv.indexOf("--help") > -1) { return displayCLIHelp(); }
 
     Array.from(process.argv).forEach((_arg) => {
-        if (_arg === "--native-window") { NATIVE_WINDOW = true; return; }
+        if (_arg === "--native-window") { global.NATIVE_WINDOW = true; return; }
 
         let filePath = null;
   		let arg = _arg;

@@ -14,6 +14,10 @@
 		</label>
 		<br>
 		<label>
+		    <input type="checkbox" v-model="nativeWindow" @change="toggleNativeWindow" title="Set native windows"> Enable native window (will restart the program)
+		</label>
+		<br>
+		<label>
 		    Hide paths
 		    <select v-model="settings.hidePaths">
 				<option value="">None</option>
@@ -53,6 +57,7 @@
 		name: "FolderModal",
 		data() {
 			return {
+				nativeWindow: false,
 				projectsSettings: {},
 				commands: [],
 				settings: {
@@ -82,11 +87,15 @@
 		},
 		methods: {
 			async getSettings() {
-				const { projectsSettings } = await window._API_.get("/settings") || {};
+				const settingsData = await window._API_.get("/settings") || {}
+				const { projectsSettings } = settingsData;
 				if (projectsSettings && projectsSettings !== this.projectsSettings) {
 					this.projectsSettings = projectsSettings || {};
 					if (this.projectsSettings.commandPrefix !== this.settings.commandPrefix) {
 						this.settings.commandPrefix = this.projectsSettings.commandPrefix;
+					}
+					if (Object.keys(settingsData).indexOf("nativeWindow") >-1) {
+						this.nativeWindow = settingsData.nativeWindow;
 					}
 				}
 				this.parseCommand();
@@ -103,6 +112,9 @@
 				});
 				this.commands = commands;
 			},
+			async toggleNativeWindow(el) {
+				await window._API_.post("/settings", { nativeWindow: el.target.checked });
+			}
 		},
 		async unmounted() {
 			if (Object.keys(this.projectsSettings).length) {

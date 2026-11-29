@@ -103,6 +103,7 @@ const moduleInit = async (electrolite) => {
 		return {
 			programs: electrolite.settings.get("programsPaths") || [],
 			projects: electrolite.settings.get("projectsPaths") || [],
+			nativeWindow: electrolite.settings.get("nativeWindow") || false,
 			projectsSettings: electrolite.settings.get("projectsSettings") || {},
 		};
 	});
@@ -129,6 +130,14 @@ const moduleInit = async (electrolite) => {
 			electrolite.settings.set("projectsSettings", req.body.projectsSettings);
 			updateProjects = true;
 			setEnvironment(electrolite);
+		}
+
+		if (Object.keys(req.body).indexOf("nativeWindow") > -1 && req.body.nativeWindow !== NATIVE_WINDOW) {
+			electrolite.settings.set("nativeWindow", req.body.nativeWindow);
+			NATIVE_WINDOW = !!req.body.nativeWindow
+			const child = spawn("npm", [ "start" ], { cwd: process.cwd(), detached: true, stdio: 'ignore' });
+			child.unref();
+			process.exit(0);
 		}
 
 		if (updateProjects) { Projects.scan(); }
