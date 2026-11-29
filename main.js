@@ -29,7 +29,6 @@ const init = async () => {
 
 	Log("Arguments:", process.argv);
 
-	const fileInArguments = getFileInArguments();
 	if (fileInArguments) {
 		const project = Projects.getProgramFromGodotFile(fileInArguments);
 		if (!project || !project.int_v) {
@@ -139,5 +138,5 @@ const createDevServer = async () => {
 	server.bindCLIShortcuts({ print: true });
 }
 
-
+const fileInArguments = getFileInArguments();
 init();
